@@ -11,6 +11,15 @@
 
 Generates Android launcher + adaptive-icon assets from one source image: ic_launcher.png            legacy launcher (48dp): 48/72/96/144/192 ic_launcher_foreground.png adaptive foreground (108dp): 108/162/216/324/432 ic_launcher-web.png        Play hi-res 512x512 into a res/mipmap-<density>/ tree. Requires Pillow.
 
+## Installation
+
+Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+
+```bash
+git clone https://github.com/SUDARSHANCHAUDHARI/AndroidIconGen.git
+cd AndroidIconGen
+```
+
 ## Usage
 
 ```bash
@@ -21,6 +30,10 @@ python3 android_icon_gen.py --about
 ## Requirements
 
 - Pillow — `python3 -m pip install --user Pillow`
+
+## Tools catalog
+
+Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
