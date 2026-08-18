@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 </p>
 
-Generates Android launcher + adaptive-icon assets from one source image: ic_launcher.png            legacy launcher (48dp): 48/72/96/144/192 ic_launcher_foreground.png adaptive foreground (108dp): 108/162/216/324/432 ic_launcher-web.png        Play hi-res 512x512 into a res/mipmap-<density>/ tree. Requires Pillow.
+Generates Android launcher and adaptive-icon assets from one source image — legacy mipmaps (48–192 px), adaptive foregrounds (108–432 px), and a 512 px Play hi-res icon. Requires Pillow.
 
 ## Screenshot
 
