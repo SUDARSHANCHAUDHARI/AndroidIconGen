@@ -14,6 +14,7 @@ Usage:
 """
 import sys
 import argparse
+import warnings
 from pathlib import Path
 
 # density -> (legacy launcher px @48dp, adaptive foreground px @108dp)
@@ -58,17 +59,24 @@ def main():
         sys.exit(1)
     out = Path(a.out) if a.out else src.parent / "android-icons"
 
-    with Image.open(src) as im:
-        im = im.convert("RGBA")
-        n = 0
-        for density, (legacy, fg) in DENSITIES.items():
-            d = out / f"mipmap-{density}"
-            d.mkdir(parents=True, exist_ok=True)
-            fit_square(im, legacy).save(d / "ic_launcher.png")
-            fit_square(im, fg).save(d / "ic_launcher_foreground.png")
-            n += 2
-        fit_square(im, 512).save(out / "ic_launcher-web.png")
-        n += 1
+    # Refuse oversized images outright instead of only warning (decompression bombs).
+    warnings.simplefilter("error", Image.DecompressionBombWarning)
+    try:
+        with Image.open(src) as im:
+            im = im.convert("RGBA")
+    except (OSError, Image.DecompressionBombError, Image.DecompressionBombWarning) as e:
+        print(f"cannot read image {src}: {e}")
+        sys.exit(1)
+
+    n = 0
+    for density, (legacy, fg) in DENSITIES.items():
+        d = out / f"mipmap-{density}"
+        d.mkdir(parents=True, exist_ok=True)
+        fit_square(im, legacy).save(d / "ic_launcher.png")
+        fit_square(im, fg).save(d / "ic_launcher_foreground.png")
+        n += 2
+    fit_square(im, 512).save(out / "ic_launcher-web.png")
+    n += 1
 
     print(f"  ✓ {n} icons written to {out}/")
     for density, (legacy, fg) in DENSITIES.items():
