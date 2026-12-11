@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 </p>
 
-Generates Android launcher and adaptive-icon assets from one source image — legacy mipmaps (48–192 px), adaptive foregrounds (108–432 px), and a 512 px Play hi-res icon. Requires Pillow.
+Generates Android launcher and adaptive-icon assets from one source image — legacy mipmaps (48–192 px), adaptive foregrounds (108–432 px), the `mipmap-anydpi-v26/ic_launcher.xml` adaptive-icon definition with a solid background colour (`--background`, default `#FFFFFF`), and a 512 px Play hi-res icon. Requires Pillow.
 
 ## Screenshot
 
@@ -30,7 +30,7 @@ cd AndroidIconGen
 ## Usage
 
 ```bash
-python3 android_icon_gen.py <source_image> [--out DIR]
+python3 android_icon_gen.py <source_image> [--out DIR] [--background #RRGGBB]
 python3 android_icon_gen.py --about
 ```
 
