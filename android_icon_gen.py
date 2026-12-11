@@ -43,10 +43,12 @@ BACKGROUND_XML = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-def fit_square(im, size):
+def fit_square(im, size, art=None):
+    """Centre im on a transparent size x size canvas, scaled to fit within art px (default: size)."""
     from PIL import Image
+    art = art or size
     c = im.copy()
-    c.thumbnail((size, size), Image.LANCZOS)
+    c.thumbnail((art, art), Image.LANCZOS)
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     canvas.paste(c, ((size - c.width) // 2, (size - c.height) // 2), c)
     return canvas
@@ -91,7 +93,8 @@ def main():
         d = out / f"mipmap-{density}"
         d.mkdir(parents=True, exist_ok=True)
         fit_square(im, legacy).save(d / "ic_launcher.png")
-        fit_square(im, fg).save(d / "ic_launcher_foreground.png")
+        # Android only guarantees the central 66 of 108 dp survives every mask shape
+        fit_square(im, fg, fg * 66 // 108).save(d / "ic_launcher_foreground.png")
         n += 2
     fit_square(im, 512).save(out / "ic_launcher-web.png")
     n += 1
