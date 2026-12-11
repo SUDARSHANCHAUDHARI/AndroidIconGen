@@ -6,12 +6,15 @@ Generates Android launcher + adaptive-icon assets from one source image:
   ic_launcher.png            legacy launcher (48dp): 48/72/96/144/192
   ic_launcher_foreground.png adaptive foreground (108dp): 108/162/216/324/432
   ic_launcher-web.png        Play hi-res 512x512
-into a res/mipmap-<density>/ tree. Requires Pillow.
+  mipmap-anydpi-v26/ic_launcher.xml  <adaptive-icon> tying foreground + background
+  values/ic_launcher_background.xml  background colour (--background, default #FFFFFF)
+into a res/-style tree. Requires Pillow.
 
 Usage:
-  python3 android_icon_gen.py <source_image> [--out DIR]
+  python3 android_icon_gen.py <source_image> [--out DIR] [--background #RRGGBB]
   python3 android_icon_gen.py --about
 """
+import re
 import sys
 import argparse
 import warnings
@@ -27,6 +30,17 @@ DENSITIES = {
 }
 ABOUT = ("\n  AndroidIconGen v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n"
          "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
+ADAPTIVE_XML = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+"""
+BACKGROUND_XML = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">{}</color>
+</resources>
+"""
 
 
 def fit_square(im, size):
@@ -45,7 +59,11 @@ def main():
     ap = argparse.ArgumentParser(description="AndroidIconGen — launcher + adaptive icons")
     ap.add_argument("source")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--background", default="#FFFFFF",
+                    help="adaptive-icon background colour, #RRGGBB or #AARRGGBB (default #FFFFFF)")
     a = ap.parse_args()
+    if not re.fullmatch(r"#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})", a.background):
+        ap.error(f"--background must be #RRGGBB or #AARRGGBB, got {a.background!r}")
 
     try:
         from PIL import Image
@@ -78,10 +96,16 @@ def main():
     fit_square(im, 512).save(out / "ic_launcher-web.png")
     n += 1
 
+    for sub, name, text in (("mipmap-anydpi-v26", "ic_launcher.xml", ADAPTIVE_XML),
+                            ("values", "ic_launcher_background.xml", BACKGROUND_XML.format(a.background))):
+        (out / sub).mkdir(parents=True, exist_ok=True)
+        (out / sub / name).write_text(text, encoding="utf-8")
+
     print(f"  ✓ {n} icons written to {out}/")
     for density, (legacy, fg) in DENSITIES.items():
         print(f"    mipmap-{density:<8} launcher {legacy}px · foreground {fg}px")
     print("    ic_launcher-web.png  512x512")
+    print(f"    mipmap-anydpi-v26/ic_launcher.xml · values/ic_launcher_background.xml ({a.background})")
 
 
 if __name__ == "__main__":
